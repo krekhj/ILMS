@@ -1,0 +1,13 @@
+*
+!api
+!prisma
+!web
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.api.json
+.local
+.git
+.env
+.env.*
+**/node_modules

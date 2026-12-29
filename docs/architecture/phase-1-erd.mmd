@@ -1,0 +1,115 @@
+erDiagram
+  User ||--o{ Session : authenticates
+  User ||--o{ Audit : performs
+  User ||--o{ Movement : registers
+  Supplier ||--o{ Loading : owns
+  Loading ||--o{ Stock : stores
+  Crop ||--o{ Stock : identifies
+  Crop ||--o{ Metric : defines
+  Stock ||--o{ Photo : illustrates
+  Stock ||--|{ Movement : records
+  User {
+    int id PK
+    string login UK
+    string name
+    string hash
+    Role role
+    boolean enabled
+    int failures
+    timestamp lockedUntil
+    timestamp lastLogin
+    int version
+  }
+  Session {
+    uuid id PK
+    int userId FK
+    timestamp lastSeen
+  }
+  Audit {
+    int id PK
+    int actorId FK
+    string action
+    jsonb data
+    timestamp at
+  }
+  Supplier {
+    int id PK
+    string name
+    string region
+    string inn UK
+    string contact
+    string phone
+    string email
+    boolean archived
+    int version
+  }
+  Loading {
+    int id PK
+    int supplierId FK
+    string name UK
+    string region
+    string address
+    boolean archived
+    int version
+  }
+  Delivery {
+    int id PK
+    string name UK
+    string kind
+    string country
+    boolean archived
+    int version
+  }
+  Crop {
+    int id PK
+    string name UK
+    boolean archived
+    int version
+  }
+  Metric {
+    int id PK
+    int cropId FK
+    string name
+    string unit
+    Mode mode
+    decimal norm
+    decimal tolerance
+    decimal min
+    decimal max
+    boolean retired
+  }
+  Stock {
+    int id PK
+    int loadingId FK
+    int cropId FK
+    decimal total
+    decimal reserved
+    decimal price
+    date priceDate
+    timestamp confirmedAt
+    jsonb facts
+    int version
+  }
+  Photo {
+    int id PK
+    int stockId FK
+    string mime
+    bytea bytes
+  }
+  Movement {
+    int id PK
+    int stockId FK
+    int actorId FK
+    timestamp at
+    string kind
+    string reason
+    decimal before
+    decimal after
+    decimal reservedBefore
+    decimal reservedAfter
+    decimal oldPrice
+    decimal price
+    date priceDate
+    boolean priceChanged
+    jsonb snapshot
+  }

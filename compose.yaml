@@ -1,0 +1,68 @@
+name: uolp
+x-db-env: &db-env
+  POSTGRES_DB: uolp
+  POSTGRES_USER: uolp
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run sh ops/init-env.sh}
+x-url: &url
+  DATABASE_URL: postgresql://uolp:${POSTGRES_PASSWORD}@db:5432/uolp
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      <<: *db-env
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Missing application DB password}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./ops/app-role.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "uolp", "-d", "uolp"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  init:
+    build: .
+    image: uolp-app:local
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      <<: *url
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Missing password}
+    volumes:
+      - ./ops/permissions.sql:/app/permissions.sql:ro
+    command: ["sh", "-ec", "./node_modules/.bin/prisma migrate deploy && ./node_modules/.bin/prisma db execute --schema prisma/schema.prisma --file permissions.sql && node dist/api/seed.js"]
+  app:
+    image: uolp-app:local
+    pull_policy: never
+    depends_on:
+      init: {condition: service_completed_successfully}
+    restart: unless-stopped
+    ports: ["127.0.0.1:${PORT:-3080}:3080"]
+    environment:
+      DATABASE_URL: postgresql://uolp_app:${APP_DB_PASSWORD}@db:5432/uolp
+      JWT_SECRET: ${JWT_SECRET:?Missing JWT secret}
+      HOST: 0.0.0.0
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3080/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+  backup:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    depends_on:
+      init: {condition: service_completed_successfully}
+    environment:
+      PGHOST: db
+      PGUSER: uolp
+      PGDATABASE: uolp
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ${BACKUP_PATH:-backups}:/backups
+      - ./ops/backup.sh:/backup.sh:ro
+    command: ["sh", "/backup.sh"]
+volumes:
+  data:
+  backups:

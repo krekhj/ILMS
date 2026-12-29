@@ -1,0 +1,243 @@
+erDiagram
+  User ||--o{ Session : authenticates
+  User ||--o{ Audit : performs
+  User ||--o{ Movement : registers
+  Supplier ||--o{ Loading : owns
+  Loading ||--o{ Stock : stores
+  Crop ||--o{ Stock : identifies
+  Crop ||--o{ Metric : defines
+  Stock ||--o{ Photo : illustrates
+  Stock ||--|{ Movement : records
+  User {
+    int id PK
+    string login UK
+    string name
+    string hash
+    Role role
+    boolean enabled
+    int failures
+    timestamp lockedUntil
+    timestamp lastLogin
+    int version
+  }
+  Session {
+    uuid id PK
+    int userId FK
+    timestamp lastSeen
+  }
+  Audit {
+    int id PK
+    int actorId FK
+    string action
+    jsonb data
+    timestamp at
+  }
+  Supplier {
+    int id PK
+    string name
+    string region
+    string inn UK
+    string contact
+    string phone
+    string email
+    boolean archived
+    int version
+  }
+  Loading {
+    int id PK
+    int supplierId FK
+    string name UK
+    string region
+    string address
+    boolean archived
+    int version
+  }
+  Delivery {
+    int id PK
+    string name UK
+    string kind
+    string country
+    boolean archived
+    int version
+  }
+  Crop {
+    int id PK
+    string name UK
+    boolean archived
+    int version
+  }
+  Metric {
+    int id PK
+    int cropId FK
+    string name
+    string unit
+    Mode mode
+    decimal norm
+    decimal tolerance
+    decimal min
+    decimal max
+    boolean retired
+  }
+  Stock {
+    int id PK
+    int loadingId FK
+    int cropId FK
+    decimal total
+    decimal reserved
+    decimal price
+    date priceDate
+    timestamp confirmedAt
+    jsonb facts
+    int version
+  }
+  Photo {
+    int id PK
+    int stockId FK
+    string mime
+    bytea bytes
+  }
+  Movement {
+    int lineId FK
+    int id PK
+    int stockId FK
+    int actorId FK
+    timestamp at
+    string kind
+    string reason
+    decimal before
+    decimal after
+    decimal reservedBefore
+    decimal reservedAfter
+    decimal oldPrice
+    decimal price
+    date priceDate
+    boolean priceChanged
+    jsonb snapshot
+  }
+  Forwarder ||--o{ Quote : offers
+  Loading ||--o{ Quote : origin
+  Delivery ||--o{ Quote : destination
+  Quote ||--|{ Rate : revisions
+  User ||--o{ Rate : enters
+  Buyer ||--o{ Terms : specifies
+  Delivery ||--o{ Terms : destination
+  Buyer ||--o{ Sale : orders
+  Terms o|--o{ Sale : defaults
+  Delivery ||--o{ Sale : destination
+  User ||--o{ Sale : submits
+  User o|--o{ Sale : reviews
+  Crop ||--o{ Sale : sold
+  Sale ||--|{ Line : allocates
+  Stock ||--o{ Line : supplies
+  Rate o|--o{ Line : prices
+  Line ||--o{ Reservation : holds
+  Line o|--o{ Movement : causes
+  Sale ||--o{ Cancellation : requests
+  User ||--o{ Cancellation : initiates
+  User o|--o{ Cancellation : decides
+  Sale ||--o{ Cost : includes
+  Fx o|--o{ Cost : converts
+  Line o|--o{ Cost : incurs
+  Forwarder {
+    int id PK
+    string name UK
+    string contacts
+    boolean archived
+  }
+  Quote {
+    int id PK
+    int forwarderId FK
+    int loadingId FK
+    int deliveryId FK
+  }
+  Rate {
+    int id PK
+    int quoteId FK
+    decimal rub
+    decimal foreignAmount
+    string currency
+    date validFrom
+    date validTo
+    timestamp enteredAt
+    int actorId FK
+    string status
+  }
+  Fx {
+    int id PK
+    string currency
+    date day
+    decimal rubPerUnit
+  }
+  Buyer {
+    int id PK
+    string name UK
+    string contacts
+    boolean archived
+  }
+  Terms {
+    int id PK
+    int buyerId FK
+    int deliveryId FK
+    decimal price
+    string currency
+    string incoterms
+    string payment
+    boolean archived
+  }
+  Sale {
+    int id PK
+    int buyerId FK
+    int cropId FK
+    int deliveryId FK
+    int termsId FK
+    int managerId FK
+    int reviewerId FK
+    date saleDate
+    timestamp enteredAt
+    timestamp decidedAt
+    date signedOn
+    string status
+    string reason
+    decimal price
+    string currency
+    string payment
+    string incoterms
+  }
+  Line {
+    int id PK
+    int saleId FK
+    int stockId FK
+    int rateId FK
+    decimal tonnes
+    decimal loadNorm
+    string organizer
+    jsonb snapshot
+  }
+  Reservation {
+    int id PK
+    int lineId FK
+    decimal tonnes
+    timestamp openedAt
+    timestamp closedAt
+    string outcome
+  }
+  Cost {
+    int id PK
+    int saleId FK
+    int lineId FK
+    int fxId FK
+    string category
+    string currency
+    decimal calculated
+    decimal amount
+  }
+  Cancellation {
+    int id PK
+    int saleId FK
+    int authorId FK
+    int reviewerId FK
+    string reason
+    string status
+    timestamp requestedAt
+    timestamp decidedAt
+  }

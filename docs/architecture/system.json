@@ -1,0 +1,27 @@
+{
+ "schema_version":1,
+ "diagram_type":"architecture",
+ "meta":{"title":"УОЛП · Учёт товара на точке погрузки","subtitle":"Этап 1 · Границы приложения и путь записи","quality_profile":"showcase","visual_preset":"blueprint"},
+ "components":[
+  {"id":"browser","type":"frontend","label":"Браузер","sublabel":"React · Vite","pos":[40,215],"size":[160,70]},
+  {"id":"access","type":"security","label":"Права и сеанс","sublabel":"JWT · Argon2id","pos":[305,215],"size":[168,70]},
+  {"id":"catalog","type":"backend","label":"Справочники","sublabel":"Точки и нормативы","pos":[588,95],"size":[188,70]},
+  {"id":"inventory","type":"backend","label":"Остатки","sublabel":"Учёт и сверка","pos":[588,335],"size":[188,70]},
+  {"id":"storage","type":"database","label":"PostgreSQL","sublabel":"Данные и история","pos":[878,215],"size":[180,70]},
+  {"id":"backup","type":"database","label":"Копии базы","sublabel":"pg_dump · ≥ 7 дней","pos":[1155,215],"size":[170,70]}
+ ],
+ "boundaries":[{"kind":"region","label":"NestJS · модульный монолит","wraps":["access","catalog","inventory"],"pad":32}],
+ "connections":[
+  {"from":"browser","to":"access","label":"REST","variant":"emphasis"},
+  {"from":"access","to":"catalog","route":"orthogonal-h"},
+  {"from":"access","to":"inventory","route":"orthogonal-h","variant":"emphasis"},
+  {"from":"catalog","to":"storage","route":"orthogonal-h"},
+  {"from":"inventory","to":"storage","route":"orthogonal-h","variant":"emphasis"},
+  {"from":"storage","to":"backup","label":"23 ч","variant":"dashed"}
+ ],
+ "cards":[
+  {"dot":"cyan","title":"Доступ","items":["Руководитель создаёт пользователей","Сервер проверяет роль с каждым запросом"]},
+  {"dot":"emerald","title":"Запись","items":["Пополнение заменяет объём","Журнал и остаток сохраняются вместе"]},
+  {"dot":"rose","title":"Восстановление","items":["Копия включает фотографии","Для эксплуатации нужно внешнее хранилище"]}
+ ]
+}

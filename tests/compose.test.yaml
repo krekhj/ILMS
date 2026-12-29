@@ -1,0 +1,13 @@
+# Only the disposable project exposes its database to the local test runner.
+services:
+  db:
+    ports: ["127.0.0.1::5432"]
+  app:
+    healthcheck:
+      interval: 2s
+      retries: 20
+  backup:
+    stop_grace_period: 2s
+    # This PostgreSQL client only writes to /backups. Avoid an unused
+    # anonymous PGDATA volume when the test recreates the containers.
+    tmpfs: ["/var/lib/postgresql/data"]

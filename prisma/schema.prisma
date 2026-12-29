@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TRADER
+  SALES
+}
+
+enum Mode {
+  MAX
+  MIN
+  BAND
+}
+
+model User {
+  id          Int        @id @default(autoincrement())
+  login       String     @unique
+  name        String
+  hash        String
+  role        Role
+  enabled     Boolean    @default(true)
+  failures    Int        @default(0)
+  lockedUntil DateTime?  @db.Timestamptz(3)
+  lastLogin   DateTime?  @db.Timestamptz(3)
+  version     Int        @default(1)
+  sessions    Session[]
+  audits      Audit[]
+  movements   Movement[]
+}
+
+model Session {
+  id       String   @id @default(uuid()) @db.Uuid
+  userId   Int
+  user     User     @relation(fields: [userId], references: [id])
+  lastSeen DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([lastSeen])
+}
+
+model Audit {
+  id      Int      @id @default(autoincrement())
+  actorId Int
+  actor   User     @relation(fields: [actorId], references: [id])
+  action  String
+  data    Json
+  at      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([actorId, at])
+}
+
+model Supplier {
+  id       Int       @id @default(autoincrement())
+  name     String
+  region   String
+  inn      String    @unique
+  contact  String    @default("")
+  phone    String    @default("")
+  email    String    @default("")
+  archived Boolean   @default(false)
+  version  Int       @default(1)
+  points   Loading[]
+}
+
+model Loading {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  supplierId Int
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+  region     String
+  address    String
+  archived   Boolean  @default(false)
+  version    Int      @default(1)
+  stocks     Stock[]
+
+  @@index([supplierId])
+}
+
+model Delivery {
+  id       Int     @id @default(autoincrement())
+  name     String  @unique
+  kind     String
+  country  String
+  archived Boolean @default(false)
+  version  Int     @default(1)
+}
+
+model Crop {
+  id       Int      @id @default(autoincrement())
+  name     String   @unique
+  archived Boolean  @default(false)
+  version  Int      @default(1)
+  metrics  Metric[]
+  stocks   Stock[]
+}
+
+model Metric {
+  id        Int      @id @default(autoincrement())
+  cropId    Int
+  crop      Crop     @relation(fields: [cropId], references: [id], onDelete: Cascade)
+  name      String
+  unit      String
+  mode      Mode
+  norm      Decimal  @db.Decimal(18, 6)
+  tolerance Decimal  @default(0) @db.Decimal(18, 6)
+  min       Decimal? @db.Decimal(18, 6)
+  max       Decimal? @db.Decimal(18, 6)
+  retired   Boolean  @default(false)
+
+  @@index([cropId])
+}
+
+model Stock {
+  id          Int        @id @default(autoincrement())
+  loadingId   Int
+  loading     Loading    @relation(fields: [loadingId], references: [id])
+  cropId      Int
+  crop        Crop       @relation(fields: [cropId], references: [id])
+  total       Decimal    @db.Decimal(18, 3)
+  reserved    Decimal    @default(0) @db.Decimal(18, 3)
+  price       Decimal    @db.Decimal(18, 2)
+  priceDate   DateTime   @db.Date
+  confirmedAt DateTime   @db.Timestamptz(3)
+  facts       Json       @default("{}")
+  version     Int        @default(1)
+  photos      Photo[]
+  movements   Movement[]
+
+  @@unique([loadingId, cropId])
+  @@index([cropId])
+  @@index([confirmedAt])
+  @@index([priceDate])
+}
+
+model Photo {
+  id      Int    @id @default(autoincrement())
+  stockId Int
+  stock   Stock  @relation(fields: [stockId], references: [id])
+  mime    String
+  bytes   Bytes
+
+  @@index([stockId])
+}
+
+model Movement {
+  id             Int      @id @default(autoincrement())
+  stockId        Int
+  stock          Stock    @relation(fields: [stockId], references: [id])
+  actorId        Int
+  actor          User     @relation(fields: [actorId], references: [id])
+  at             DateTime @default(now()) @db.Timestamptz(3)
+  kind           String
+  reason         String   @default("")
+  before         Decimal  @db.Decimal(18, 3)
+  after          Decimal  @db.Decimal(18, 3)
+  reservedBefore Decimal  @db.Decimal(18, 3)
+  reservedAfter  Decimal  @db.Decimal(18, 3)
+  oldPrice       Decimal? @db.Decimal(18, 2)
+  price          Decimal  @db.Decimal(18, 2)
+  priceDate      DateTime @db.Date
+  priceChanged   Boolean
+  snapshot       Json
+
+  @@index([stockId, id])
+  @@index([actorId])
+  @@index([priceChanged, id])
+}
