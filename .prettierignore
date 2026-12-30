@@ -1,0 +1,5 @@
+frontend/src/shared/api/openapi.d.ts
+tests/contracts/openapi.json
+dist/
+.local/
+node_modules/

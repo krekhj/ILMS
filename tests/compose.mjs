@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 const random = () => randomBytes(32).toString("hex");
 const erd = readFileSync("docs/architecture/phase-1-erd.mmd", "utf8");
@@ -18,7 +18,7 @@ for (const suite of ["api", "browser"]) {
   const project = "uolp_check_" + randomBytes(12).toString("hex");
   const env = {
     ...process.env,
-    PORT: "3189",
+    UOLP_TEST_PROJECT: project,
     ADMIN_LOGIN: "testadmin",
     ADMIN_PASSWORD: random(),
     JWT_SECRET: random(),
@@ -40,8 +40,16 @@ for (const suite of ["api", "browser"]) {
         "tests/compose.test.yaml",
         ...args,
       ],
-      { env, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
-    ).trim();
+      {
+        env,
+        encoding: "utf8",
+        stdio: [
+          "ignore",
+          ["run", "build"].includes(args[0]) ? "inherit" : "pipe",
+          "inherit",
+        ],
+      },
+    )?.trim() ?? "";
   const up = () =>
     compose("up", "--no-build", "--wait", "--wait-timeout", "120");
   const query = (sql, db = "uolp") =>
@@ -71,12 +79,45 @@ for (const suite of ["api", "browser"]) {
         .join(" UNION ALL ") + " ORDER BY 1",
       db,
     );
+  function browserCheck() {
+    const name = project + "-browser";
+    const destination = "output/compose";
+    mkdirSync(destination, { recursive: true });
+    try {
+      compose(
+        "run",
+        "--name",
+        name,
+        "--no-deps",
+        "-T",
+        "checks",
+        "./node_modules/.bin/playwright",
+        "test",
+      );
+    } finally {
+      // Copy both successful snapshots and failure traces before disposing the runner.
+      try {
+        execFileSync("docker", ["cp", name + ":/app/output/.", destination], {
+          env,
+          stdio: "inherit",
+        });
+      } finally {
+        compose("rm", "-f", "-s", "checks");
+      }
+    }
+  }
+  function check(...args) {
+    compose("run", "--rm", "--no-deps", "-T", "checks", ...args);
+  }
   try {
+    if (suite === "api") {
+      compose("build", "init", "checks");
+      check("./node_modules/.bin/tsc", "--noEmit");
+      check("npm", "run", "lint");
+      check("npm", "run", "test:architecture");
+      check("npm", "test");
+    }
     up();
-    const port = compose("port", "db", "5432").match(
-      /^127\.0\.0\.1:(\d+)$/,
-    )?.[1];
-    assert.ok(port);
     assert.equal(query('SELECT login FROM "User"'), "testadmin");
     assert.equal(query('SELECT count(*) FROM "Stock"'), "0");
     assert.deepEqual(
@@ -94,21 +135,15 @@ for (const suite of ["api", "browser"]) {
       columns.length,
       "columns",
     );
-    env.DATABASE_URL = `postgresql://uolp:${env.POSTGRES_PASSWORD}@127.0.0.1:${port}/uolp?schema=public`;
-    env.TEST_SCHEMA = "public";
-    const options = { env, stdio: "inherit" };
-    if (suite === "browser") execFileSync("playwright", ["test"], options);
+    if (suite === "browser") browserCheck();
     else {
-      execFileSync(
-        process.execPath,
-        [
-          "--import",
-          "tsx",
-          "--test",
-          "--test-isolation=none",
-          "tests/integration.ts",
-        ],
-        options,
+      check(
+        "node",
+        "--import",
+        "tsx",
+        "--test",
+        "--test-isolation=none",
+        "tests/integration.ts",
       );
       const before = snapshot();
       assert.match(before, /Movement\|[1-9]/);
@@ -140,6 +175,6 @@ for (const suite of ["api", "browser"]) {
     }
   } finally {
     // Only the randomly named project above owns these two temporary volumes.
-    compose("down", "--volumes");
+    compose("down", "--volumes", "--remove-orphans");
   }
 }

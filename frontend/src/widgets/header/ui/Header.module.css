@@ -1,0 +1,20 @@
+.top {
+  background: white;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 32px;
+  height: 74px;
+  display: flex;
+  align-items: center;
+}
+.top :global(.withicon) {
+  width: 440px;
+}
+.top input:not([hidden]) {
+  border-color: #b7c8c0;
+  background: #f4f7f5;
+}
+@media (max-width: 1400px) {
+  .top {
+    padding-left: 24px;
+  }
+}

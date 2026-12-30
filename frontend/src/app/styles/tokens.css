@@ -1,0 +1,15 @@
+:root {
+  font:
+    14px/1.45 "Inter Variable",
+    Arial,
+    sans-serif;
+  color: #182d2a;
+  background: #f4f7f5;
+  --green: #067454;
+  --dark: #0e392f;
+  --muted: #586d69;
+  --line: #d6e0dc;
+  --mint: #eaf5ee;
+  --rail: 238px;
+  font-synthesis: none;
+}

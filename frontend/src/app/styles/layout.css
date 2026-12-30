@@ -1,0 +1,215 @@
+.benefit,
+.row,
+.actions,
+.between,
+.profile,
+.help,
+.signin form > small,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.benefit {
+  gap: 15px;
+  margin-top: 21px;
+  font-size: 15px;
+}
+.benefit small {
+  color: #c3d6d1;
+  font-size: 13px;
+}
+i {
+  border-radius: 50%;
+  background: #e2f4ec;
+  color: #125944;
+  font-size: 14px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  font-style: normal;
+  font-weight: 620;
+}
+.benefit i {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  color: #ffd077;
+  background: #ffffff0d;
+  border: 1px solid #ffffff20;
+}
+.benefit svg {
+  width: 23px;
+  height: 23px;
+}
+.signin {
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 50px 0 75px;
+}
+.signin form {
+  width: 408px;
+  max-width: 84%;
+}
+.signin .brand {
+  margin-bottom: 62px;
+  gap: 8px;
+}
+.signin h1 {
+  font-size: 33px;
+  margin-bottom: 7px;
+}
+.signin form > p {
+  margin-bottom: 30px;
+}
+.signin label {
+  margin-top: 20px;
+  gap: 9px;
+}
+.signin input:not([hidden]),
+.signin .primary {
+  min-height: 50px;
+  border-radius: 11px;
+}
+.signin .primary {
+  width: 100%;
+  margin: 26px 0;
+  font-size: 15px;
+  gap: 13px;
+}
+.signin .withicon svg {
+  width: 19px;
+  height: 19px;
+}
+.help {
+  align-items: flex-start;
+  border-radius: 11px;
+  background: #f3f7f5;
+  font-size: 13px;
+  padding: 16px;
+  color: #415853;
+  line-height: 1.55;
+}
+.help svg {
+  color: var(--green);
+}
+.signin form > small {
+  justify-content: center;
+  margin-top: 21px;
+  gap: 7px;
+}
+.signin form > small svg {
+  width: 14px;
+}
+.signin > span {
+  position: absolute;
+  bottom: 24px;
+  color: var(--muted);
+  font-size: 12px;
+}
+aside {
+  background: var(--dark) url("/fields.png") no-repeat center bottom 72px/100%
+    auto;
+  color: white;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--rail);
+  padding: 26px 14px 0;
+  display: flex;
+  flex-direction: column;
+}
+aside .brand {
+  margin: 0 8px 32px;
+}
+aside small,
+nav p {
+  color: #c9dbd5;
+}
+nav p {
+  font-size: 11.5px;
+  margin: 28px 12px 9px;
+  font-weight: 510;
+}
+nav p:first-child {
+  margin-top: 0;
+}
+nav a,
+.crop-menu button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 14px;
+  color: white;
+  font-weight: 470;
+  padding: 10px 12px;
+  border-radius: 9px;
+  min-height: 40px;
+}
+nav a:hover,
+nav a.active {
+  background: #245f4e;
+  text-decoration: none;
+}
+nav a {
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+nav a.active {
+  font-weight: 600;
+}
+nav svg {
+  width: 18px;
+  height: 18px;
+}
+nav .active svg {
+  color: #ffcd6d;
+}
+em {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  background: #ffcd6d;
+  color: #423216;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 630;
+}
+.profile {
+  height: 73px;
+  margin-top: auto;
+  border-top: 1px solid #ffffff24;
+  padding: 0 5px;
+  gap: 10px;
+  font-size: 13px;
+}
+.profile i {
+  background: #315c51;
+  color: white;
+}
+.profile small {
+  font-size: 11px;
+  line-height: 1.2;
+}
+.profile div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile button {
+  margin-left: auto;
+  color: #d4ede4;
+  padding: 6px;
+}
+.workspace {
+  margin-left: var(--rail);
+}
+.workspace main {
+  max-width: 1720px;
+  margin: auto;
+  padding: 28px 32px 48px;
+}

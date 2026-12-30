@@ -1,0 +1,34 @@
+.stockFilters select {
+  flex: 1;
+  max-width: 216px;
+}
+.stockFilters {
+  flex-wrap: wrap;
+}
+.stockFilters + :global(.table) th {
+  font-size: 11.5px;
+  padding: 12px 6px;
+}
+.stockFilters + :global(.table) td {
+  height: 57px;
+  padding: 8px 6px;
+}
+.stockFilters + :global(.table) :is(th, td):first-child {
+  padding-left: 12px;
+}
+.stockFilters + :global(.table) :is(th, td):last-child {
+  padding-right: 12px;
+  text-align: right;
+}
+.stockFilters + :global(.table) td:last-child a {
+  font-size: 12px;
+  font-weight: 500;
+}
+.stockFilters + :global(.table) tbody tr:hover td {
+  background-color: #edf5f1;
+}
+@media (max-width: 1400px) {
+  .stockFilters select {
+    max-width: 197px;
+  }
+}

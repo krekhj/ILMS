@@ -3,6 +3,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
+    "paths": { "@/*": ["./frontend/src/*"] },
     "target": "ES2022",
     "strict": true,
     "esModuleInterop": true,
@@ -11,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["web", "tests", "playwright.config.ts"]
+  "include": ["frontend/src", "tests", "playwright.config.ts"]
 }

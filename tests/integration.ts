@@ -10,7 +10,16 @@ if (
   throw Error("Изолированная схема обязательна");
 const db = new PrismaClient();
 after(() => db.$disconnect());
-const base = "http://127.0.0.1:3189/api/";
+import { readFileSync } from "node:fs";
+const base = (process.env.TEST_ORIGIN ?? "http://127.0.0.1:3189") + "/api/";
+test("OpenAPI сохраняет исходные операции, параметры и схемы", async () => {
+  const response = await fetch(base + "docs-json");
+  assert.equal(response.status, 200);
+  assert.deepEqual(
+    await response.json(),
+    JSON.parse(readFileSync("tests/contracts/openapi.json", "utf8")),
+  );
+});
 function client() {
   let cookie = "";
   return async (
@@ -102,6 +111,11 @@ test("FR1–4 справочники, ИНН, нормативы, аудит", a
   cropId = c.id;
   metricId = c.metrics[0].id;
   await trader("catalog", { ...crop, name: "овёс" }, 409);
+  await trader(
+    "catalog",
+    { ...crop, metrics: [{ ...crop.metrics[0], norm: "101" }] },
+    400,
+  );
   await trader(
     "catalog",
     { ...crop, name: "Горох", metrics: [{ ...crop.metrics[0], norm: "101" }] },

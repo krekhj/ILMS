@@ -1,0 +1,18 @@
+.tabs {
+  display: flex;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 22px;
+}
+.tabs a {
+  font-size: 15px;
+  font-weight: 460;
+  padding: 11px 10px 13px;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.tabs a:global(.active) {
+  color: var(--green);
+  border-color: var(--green);
+  font-weight: 610;
+}

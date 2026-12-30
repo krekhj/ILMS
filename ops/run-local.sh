@@ -10,7 +10,7 @@ if ! psql -d uolp -Atc "SELECT 1 FROM pg_roles WHERE rolname='uolp_app'" | grep 
   sh ops/app-role.sh
 fi
 npm run migrate
-./node_modules/.bin/prisma db execute --schema prisma/schema.prisma --file ops/permissions.sql
+./node_modules/.bin/prisma db execute --schema backend/prisma/schema.prisma --file ops/permissions.sql
 npm run seed
 export DATABASE_URL="postgresql://uolp_app:$APP_DB_PASSWORD@127.0.0.1:55439/uolp"
 unset PGUSER PGHOST PGPORT PGPASSWORD POSTGRES_PASSWORD APP_DB_PASSWORD ADMIN_LOGIN ADMIN_PASSWORD

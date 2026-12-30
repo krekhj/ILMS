@@ -1,0 +1,45 @@
+.login {
+  background: #fff;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 51% 49%;
+}
+.hero {
+  background: #0b3229;
+  color: white;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 768px;
+}
+.art {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 62%;
+  background:
+    linear-gradient(transparent 45%, #0b322925 67%, #0b3229 99%),
+    url("/landscape.png") center top/100% 100% no-repeat;
+}
+.pitch {
+  position: relative;
+  z-index: 1;
+  margin: 0 8.7% clamp(40px, 7vh, 110px);
+}
+.pitch h1 {
+  font-size: clamp(34px, 2.7vw, 50px);
+  letter-spacing: -1.3px;
+  line-height: 1.16;
+}
+.pitch p {
+  margin: 15px 0 34px;
+  font-size: 15px;
+  color: #d9e7e2;
+}
+@media (max-height: 810px) {
+  .pitch {
+    margin-bottom: 40px;
+  }
+  .pitch p {
+    margin-bottom: 25px;
+  }
+}

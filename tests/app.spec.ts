@@ -173,6 +173,7 @@ test("Справочники, учёт, цена, журнал и сверка",
   await button("Корректировать");
   await p.locator("input[name=total]").fill("45");
   await p.locator("input[name=reason]").fill("Продано поставщиком");
+  await expect(p.getByRole("dialog")).toHaveCSS("padding", "18px");
   await shot(p, "adjust");
   await button("Сохранить корректировку");
   await expect(p.getByRole("dialog")).toHaveCount(0);

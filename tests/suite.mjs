@@ -25,7 +25,12 @@ function run(command, args) {
 const db = new PrismaClient();
 let app;
 try {
-  run("prisma", ["migrate", "deploy"]);
+  run("prisma", [
+    "migrate",
+    "deploy",
+    "--schema",
+    "backend/prisma/schema.prisma",
+  ]);
   run("node", ["dist/api/seed.js"]);
   app = spawn("node", ["dist/api/main.js"], {
     stdio: ["ignore", "ignore", "inherit"],

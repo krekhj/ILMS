@@ -4,11 +4,11 @@
     "target": "ES2022",
     "strict": true,
     "outDir": "dist/api",
-    "rootDir": "api",
+    "rootDir": "backend/src",
     "esModuleInterop": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "skipLibCheck": true
   },
-  "include": ["api"]
+  "include": ["backend/src"]
 }

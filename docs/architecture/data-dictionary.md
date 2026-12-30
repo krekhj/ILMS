@@ -37,4 +37,4 @@ FR9 потребует блокировки всех Stock по порядку i
 
 ## Сопоставление типов
 
-Физические string — text, int — int4, boolean — bool, uuid — uuid, jsonb — jsonb, bytea — bytea. Role и Mode — перечисления PostgreSQL. Время хранится с точностью миллисекунды. Детали индексов, проверок и триггеров приведены в [начальной миграции](../../prisma/migrations/202612280001_init/migration.sql). FK на будущую позицию продажи добавится в Movement на третьем этапе.
+Физические string — text, int — int4, boolean — bool, uuid — uuid, jsonb — jsonb, bytea — bytea. Role и Mode — перечисления PostgreSQL. Время хранится с точностью миллисекунды. Детали индексов, проверок и триггеров приведены в [начальной миграции](../../backend/prisma/migrations/202612280001_init/migration.sql). FK на будущую позицию продажи добавится в Movement на третьем этапе.

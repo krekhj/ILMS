@@ -2,12 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   quantity,
-  priceAlert,
-  isStale,
   adjust,
-  actual,
+} from "../backend/src/modules/inventory/domain/quantity";
+import {
+  priceAlert,
+  resolvePurchasePrice,
+  percentDifference,
   priceDay,
-} from "../api/rules";
+} from "../backend/src/modules/purchase-prices/domain/price";
+import { isStale } from "../backend/src/modules/inventory/domain/freshness";
+import { actual } from "../backend/src/modules/quality-metrics/domain/actual";
 test("FR5 разрешает килограмм, запрещает ноль, экспоненту, лишнюю точность", () => {
   assert.equal(quantity("0.001").toString(), "0.001");
   for (const v of ["0", "-1", "1e2", "0.0001", "NaN", "1.0000"])
@@ -43,4 +47,26 @@ test("FR12 действительная календарная дата не п�
   assert.equal(priceDay("2026-01-02", now).getUTCDate(), 2);
   for (const day of ["2025-02-29", "2026-01-03", ""])
     assert.throws(() => priceDay(day, now));
+});
+test("FR12 прежняя цена сохраняет дату при пополнении, исправление даты попадает в историю", () => {
+  const now = new Date("2026-03-08T10:00:00Z");
+  const old = { price: "100", priceDate: new Date("2026-03-02Z") };
+  const receipt = resolvePurchasePrice(
+    { action: "receive", price: "100.00", priceDate: "2026-03-08" },
+    old,
+    now,
+  );
+  assert.equal(receipt.priceChanged, false);
+  assert.equal(receipt.priceDate, old.priceDate);
+  const correction = resolvePurchasePrice(
+    { action: "edit", priceDate: "2026-03-03" },
+    old,
+    now,
+  );
+  assert.equal(correction.priceChanged, true);
+  assert.equal(correction.amountChanged, false);
+  assert.throws(() =>
+    resolvePurchasePrice({ price: "0", priceDate: "2026-03-01" }, null, now),
+  );
+  assert.equal(percentDifference("125", "80"), "36.00");
 });

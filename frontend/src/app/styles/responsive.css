@@ -1,0 +1,46 @@
+@media (max-width: 1400px) {
+  :root {
+    --rail: 222px;
+  }
+  .workspace main {
+    padding: 25px 24px;
+  }
+  th,
+  td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .panel {
+    padding: 18px;
+  }
+  .crop-layout {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+  .split {
+    grid-template-columns: minmax(0, 1fr) 315px;
+  }
+  .summary .between h2 {
+    font-size: 16px;
+  }
+}
+@media (max-height: 810px) {
+  .signin .brand {
+    margin-bottom: 40px;
+  }
+  .benefit {
+    margin-top: 16px;
+  }
+}
+main > .table + .panel {
+  margin-top: 16px;
+}
+.workspace {
+  min-height: 100vh;
+}
+body:has(aside) {
+  background: linear-gradient(
+    to right,
+    #0e392f var(--rail),
+    #f4f7f5 var(--rail)
+  );
+}

@@ -31,7 +31,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Missing password}
     volumes:
       - ./ops/permissions.sql:/app/permissions.sql:ro
-    command: ["sh", "-ec", "./node_modules/.bin/prisma migrate deploy && ./node_modules/.bin/prisma db execute --schema prisma/schema.prisma --file permissions.sql && node dist/api/seed.js"]
+    command: ["sh", "-ec", "./node_modules/.bin/prisma migrate deploy --schema backend/prisma/schema.prisma && ./node_modules/.bin/prisma db execute --schema backend/prisma/schema.prisma --file permissions.sql && node dist/api/seed.js"]
   app:
     image: uolp-app:local
     pull_policy: never

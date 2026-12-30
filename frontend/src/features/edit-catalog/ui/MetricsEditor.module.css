@@ -1,0 +1,23 @@
+.metrics td,
+.metrics th {
+  padding: 6px;
+  font-size: 12px;
+}
+.metrics td:first-child {
+  width: 23%;
+}
+.metrics td:nth-child(2) {
+  width: 9%;
+}
+.metrics td:nth-child(3) {
+  width: 17%;
+}
+.metrics input:not([hidden]),
+.metrics select {
+  min-width: 52px;
+  padding: 6px;
+  min-height: 34px;
+}
+.metrics select {
+  min-width: 100px;
+}
